@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCare HMS</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Poppins Font CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom Tailwind Configuration (for colors and font) */
+        :root {
+            --color-dark-blue-primary: #0d1b2a;
+            --color-dark-blue-secondary: #1b263b;
+            --color-medium-blue: #415a77;
+            --color-light-blue: #778da9;
+            --color-off-white: #e0e1dd;
+        }
+
+        /* Apply Poppins font globally */
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Custom Tailwind Colors */
+        .bg-dark-blue-primary { background-color: var(--color-dark-blue-primary); }
+        .text-dark-blue-primary { color: var(--color-dark-blue-primary); }
+        .bg-dark-blue-secondary { background-color: var(--color-dark-blue-secondary); }
+        .text-dark-blue-secondary { color: var(--color-dark-blue-secondary); }
+        .bg-medium-blue { background-color: var(--color-medium-blue); }
+        .text-medium-blue { color: var(--color-medium-blue); }
+        .hover\:bg-medium-blue:hover { background-color: var(--color-medium-blue); }
+        .bg-light-blue { background-color: var(--color-light-blue); }
+        .text-light-blue { color: var(--color-light-blue); }
+        .border-light-blue { border-color: var(--color-light-blue); }
+        .bg-off-white { background-color: var(--color-off-white); }
+        .text-off-white { color: var(--color-off-white); }
+
+        /* Custom Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-down {
+            animation: fadeInDown 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-scale-in {
+            animation: scaleIn 0.3s ease-out forwards;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-custom {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-off-white text-dark-blue-primary">
+    <!-- Sidebar Navigation -->
+    <aside class="w-full lg:w-64 bg-dark-blue-secondary text-off-white p-6 shadow-lg rounded-b-lg lg:rounded-r-lg lg:rounded-bl-none flex-shrink-0">
+        <div class="text-3xl font-bold mb-8 text-center text-off-white">
+            MediCare HMS
+        </div>
+        <nav>
+            <ul>
+                <li class="mb-3">
+                    <button id="nav-dashboard" class="nav-item flex items-center w-full py-3 px-4 rounded-lg transition-all duration-300 ease-in-out bg-medium-blue text-off-white shadow-md transform scale-105">
+                        <i data-lucide="home" class="mr-3"></i>
+                        <span class="text-lg">Dashboard</span>
+                    </button>
+                </li>
+                <li class="mb-3">
+                    <button id="nav-patients" class="nav-item flex items-center w-full py-3 px-4 rounded-lg transition-all duration-300 ease-in-out text-light-blue hover:bg-medium-blue hover:text-off-white hover:shadow-md">
+                        <i data-lucide="users" class="mr-3"></i>
+                        <span class="text-lg">Patients</span>
+                    </button>
+                </li>
+                <li class="mb-3">
+                    <button id="nav-doctors" class="nav-item flex items-center w-full py-3 px-4 rounded-lg transition-all duration-300 ease-in-out text-light-blue hover:bg-medium-blue hover:text-off-white hover:shadow-md">
+                        <i data-lucide="stethoscope" class="mr-3"></i>
+                        <span class="text-lg">Doctors</span>
+                    </button>
+                </li>
+                <li class="mb-3">
+                    <button id="nav-appointments" class="nav-item flex items-center w-full py-3 px-4 rounded-lg transition-all duration-300 ease-in-out text-light-blue hover:bg-medium-blue hover:text-off-white hover:shadow-md">
+                        <i data-lucide="calendar-days" class="mr-3"></i>
+                        <span class="text-lg">Appointments</span>
+                    </button>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-6 lg:p-10 overflow-auto">
+        <!-- Global Message Display -->
+        <div id="message-display" class="fixed top-4 right-4 bg-medium-blue text-off-white px-6 py-3 rounded-lg shadow-xl z-50 hidden animate-fade-in-down"></div>
+
+        <!-- Loading Indicator -->
+        <div id="loading-indicator" class="fixed inset-0 bg-dark-blue-primary bg-opacity-50 flex items-center justify-center z-50 hidden animate-fade-in">
+            <div class="flex flex-col items-center">
+                <div class="animate-spin-custom rounded-full h-16 w-16 border-t-4 border-b-4 border-medium-blue"></div>
+                <p class="mt-4 text-off-white text-lg">Loading...</p>
+            </div>
+        </div>
+
+        <!-- Page Content Container -->
+        <div id="page-content" class="bg-off-white rounded-lg shadow-xl p-6 lg:p-8 animate-fade-in min-h-[300px]">
+            <!-- Content will be dynamically loaded here -->
+        </div>
+    </main>
+
+    <!-- Modals Container -->
+    <div id="modals-container">
+        <!-- Modals will be dynamically loaded here -->
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // --- Global State Variables ---
+        let currentPage = 'dashboard';
+        let patients = [];
+        let doctors = [];
+        let appointments = [];
+        let loading = false;
+        let message = '';
+
+        // --- DOM Elements ---
+        const navItems = document.querySelectorAll('.nav-item');
+        const pageContent = document.getElementById('page-content');
+        const messageDisplay = document.getElementById('message-display');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const modalsContainer = document.getElementById('modals-container');
+
+        // --- Utility Functions ---
+
+        // Function to display messages
+        const showMessage = (msg, type = 'success') => {
+            message = msg;
+            messageDisplay.textContent = msg;
+            messageDisplay.classList.remove('hidden');
+            // You can add different classes for 'success', 'error' if needed
+            // e.g., messageDisplay.classList.add(type === 'success' ? 'bg-green-500' : 'bg-red-500');
+            setTimeout(() => {
+                messageDisplay.classList.add('hidden');
+                message = '';
+            }, 3000); // Clear message after 3 seconds
+        };
+
+        // Function to toggle loading indicator
+        const toggleLoading = (isLoading) => {
+            loading = isLoading;
+            if (isLoading) {
+                loadingIndicator.classList.remove('hidden');
+            } else {
+                loadingIndicator.classList.add('hidden');
+            }
+        };
+
+        // Function to render Lucide icons dynamically
+        const getLucideIcon = (iconName, classes = '') => {
+            return `<i data-lucide="${iconName}" class="${classes}"></i>`;
+        };
+
+        // Helper to get patient/doctor name from their _id (moved to global scope)
+        const getPatientName = (id) => {
+            const patient = patients.find(p => p._id === id);
+            return patient ? patient.name : 'N/A';
+        };
+        const getDoctorName = (id) => {
+            const doctor = doctors.find(d => d._id === id);
+            return doctor ? doctor.name : 'N/A';
+        };
+
+
+        // --- API Calls (now pointing to your backend) ---
+
+        // Fetch Patients from Backend
+        const fetchPatients = async () => {
+            toggleLoading(true);
+            try {
+                const response = await fetch('http://localhost:5000/api/patients'); // Point to your backend
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                patients = data; // Update the global patients array with fetched data
+                showMessage('Patients fetched successfully!', 'success');
+            } catch (error) {
+                console.error('Error fetching patients:', error);
+                showMessage('Failed to fetch patients. Ensure backend is running.', 'error');
+            } finally {
+                toggleLoading(false);
+                renderPage(currentPage); // Re-render to show updated data
+            }
+        };
+
+        // Add Patient to Backend
+        const addPatient = async (newPatientData) => {
+            toggleLoading(true);
+            try {
+                const response = await fetch('http://localhost:5000/api/patients', { // Point to your backend
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(newPatientData),
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                }
+                const data = await response.json();
+                patients.push(data); // Add the new patient returned by the backend
+                showMessage('Patient added successfully!', 'success');
+            } catch (error) {
+                console.error('Error adding patient:', error);
+                showMessage('Failed to add patient.', 'error');
+            } finally {
+                toggleLoading(false);
+                renderPage(currentPage); // Re-render to show updated data
+            }
+        };
+
+        // Add Doctor to Backend
+        const addDoctor = async (newDoctorData) => {
+            toggleLoading(true);
+            try {
+                const response = await fetch('http://localhost:5000/api/doctors', { // Point to your backend
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(newDoctorData),
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                }
+                const data = await response.json();
+                doctors.push(data); // Add the new doctor returned by the backend
+                showMessage('Doctor added successfully!', 'success');
+            } catch (error) {
+                console.error('Error adding doctor:', error);
+                showMessage('Failed to add doctor.', 'error');
+            } finally {
+                toggleLoading(false);
+                renderPage(currentPage); // Re-render to show updated data
+            }
+        };
+
+        // Schedule Appointment to Backend
+        const scheduleAppointment = async (newAppointmentData) => {
+            toggleLoading(true);
+            try {
+                // Note: Ensure patient and doctor IDs sent here are actual MongoDB ObjectIDs
+                // from the fetched patients/doctors data.
+                const response = await fetch('http://localhost:5000/api/appointments', { // Point to your backend
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(newAppointmentData),
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                }
+                const data = await response.json();
+                appointments.push(data); // Add the new appointment returned by the backend
+                showMessage('Appointment scheduled successfully!', 'success');
+            } catch (error) {
+                console.error('Error scheduling appointment:', error);
+                showMessage('Failed to schedule appointment.', 'error');
+            } finally {
+                toggleLoading(false);
+                renderPage(currentPage); // Re-render to show updated data
+            }
+        };
+
+        // --- Modal Functions ---
+        const showModal = (modalHtml) => {
+            modalsContainer.innerHTML = modalHtml;
+            modalsContainer.querySelector('.modal-backdrop').classList.remove('hidden');
+            // Re-create Lucide icons within the new modal content
+            lucide.createIcons();
+        };
+
+        const hideModal = () => {
+            modalsContainer.innerHTML = ''; // Clear modal content
+        };
+
+        // --- Component Rendering Functions ---
+
+        const renderDashboard = () => {
+            pageContent.innerHTML = `
+                <div>
+                    <h1 class="text-4xl font-extrabold text-dark-blue-primary mb-8 pb-4 border-b-2 border-light-blue">Dashboard</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${renderStatCard("Total Patients", patients.length, "users", "text-medium-blue")}
+                        ${renderStatCard("Total Doctors", doctors.length, "stethoscope", "text-medium-blue")}
+                        ${renderStatCard("Upcoming Appointments", appointments.length, "calendar-check", "text-medium-blue")}
+                    </div>
+
+                    <div class="mt-10">
+                        <h2 class="text-2xl font-bold text-dark-blue-primary mb-6">Recent Activity</h2>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            ${renderRecentList("Recent Patients", patients.slice(0, 5).map(p => p.name), "user-plus", "text-light-blue")}
+                            ${renderRecentList("Recent Appointments", appointments.slice(0, 5).map(a => `${getPatientName(a.patient)} with ${getDoctorName(a.doctor)} on ${a.date}`), "clock", "text-light-blue")}
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons(); // Re-render icons after content update
+        };
+
+        const renderStatCard = (title, value, iconName, iconColorClass) => `
+            <div class="bg-off-white rounded-lg shadow-md p-6 flex items-center justify-between transform transition-transform duration-300 hover:scale-105 hover:shadow-lg">
+                <div>
+                    <h3 class="text-lg font-medium text-dark-blue-primary">${title}</h3>
+                    <p class="text-4xl font-bold text-dark-blue-primary mt-2">${value}</p>
+                </div>
+                <div class="p-3 bg-light-blue bg-opacity-30 rounded-full ${iconColorClass} text-opacity-70">
+                    ${getLucideIcon(iconName, 'w-12 h-12')}
+                </div>
+            </div>
+        `;
+
+        const renderRecentList = (title, items, iconName, iconColorClass) => `
+            <div class="bg-off-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-semibold text-dark-blue-primary mb-4 flex items-center">
+                    ${getLucideIcon(iconName, `mr-3 ${iconColorClass}`)} ${title}
+                </h3>
+                <ul class="list-disc list-inside text-dark-blue-primary">
+                    ${items.length > 0 ?
+                        items.map(item => `<li class="py-1 border-b border-light-blue last:border-b-0 animate-fade-in-up">${item}</li>`).join('')
+                        : `<li class="text-light-blue">No recent items.</li>`
+                    }
+                </ul>
+            </div>
+        `;
+
+        const renderPatients = () => {
+            let searchTerm = ''; // Local search term for this view
+
+            const filteredPatients = patients.filter(patient =>
+                patient.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (patient._id && patient._id.toLowerCase().includes(searchTerm.toLowerCase())) // For MongoDB _id
+            );
+
+            pageContent.innerHTML = `
+                <div>
+                    <h1 class="text-4xl font-extrabold text-dark-blue-primary mb-8 pb-4 border-b-2 border-light-blue">Patient Management</h1>
+
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="relative w-full max-w-md">
+                            <input
+                                type="text"
+                                id="patient-search"
+                                placeholder="Search patients by name or ID..."
+                                class="w-full p-3 pl-10 border border-light-blue rounded-lg focus:ring-medium-blue focus:border-medium-blue transition-all duration-200"
+                                value="${searchTerm}"
+                            />
+                            ${getLucideIcon('search', 'absolute left-3 top-1/2 transform -translate-y-1/2 text-light-blue')}
+                        </div>
+                        <button id="add-patient-btn" class="bg-medium-blue hover:bg-dark-blue-primary text-off-white font-bold py-3 px-6 rounded-lg flex items-center shadow-md transition-all duration-300 transform hover:scale-105">
+                            ${getLucideIcon('plus-circle', 'mr-2')} Add New Patient
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-lg shadow-md">
+                        <table class="min-w-full bg-off-white">
+                            <thead class="bg-dark-blue-secondary text-off-white">
+                                <tr>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold rounded-tl-lg">Patient ID</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Name</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Age</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Gender</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold rounded-tr-lg">Contact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filteredPatients.length > 0 ?
+                                    filteredPatients.map((patient, index) => `
+                                        <tr class="border-b border-light-blue ${index % 2 === 0 ? 'bg-off-white' : 'bg-off-white'} hover:bg-light-blue hover:bg-opacity-20 transition-colors duration-200 animate-fade-in-up">
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${patient._id ? patient._id.substring(0, 8) + '...' : 'N/A'}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${patient.name}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${patient.age}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${patient.gender}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${patient.contact}</td>
+                                        </tr>
+                                    `).join('')
+                                    : `<tr><td colSpan="5" class="py-6 text-center text-light-blue">No patients found.</td></tr>`
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons(); // Re-render icons
+
+            // Attach event listeners after content is rendered
+            document.getElementById('add-patient-btn').addEventListener('click', () => showAddPatientModal());
+            const patientSearchInput = document.getElementById('patient-search');
+            patientSearchInput.addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderPatients(); // Re-render with filtered data
+            });
+        };
+
+        const showAddPatientModal = () => {
+            const modalHtml = `
+                <div class="modal-backdrop fixed inset-0 bg-dark-blue-primary bg-opacity-75 flex items-center justify-center z-50 animate-fade-in">
+                    <div class="bg-off-white rounded-lg shadow-xl p-8 w-full max-w-lg transform scale-95 animate-scale-in">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4 border-light-blue">
+                            <h2 class="text-2xl font-bold text-dark-blue-primary">Add New Patient</h2>
+                            <button class="close-modal-btn text-light-blue hover:text-dark-blue-primary transition-colors duration-200">
+                                ${getLucideIcon('x-circle', 'w-7 h-7')}
+                            </button>
+                        </div>
+                        <form id="add-patient-form" class="space-y-4">
+                            <div>
+                                <label for="patient-name" class="block text-sm font-medium text-dark-blue-primary">Name</label>
+                                <input type="text" id="patient-name" name="name" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required />
+                            </div>
+                            <div>
+                                <label for="patient-age" class="block text-sm font-medium text-dark-blue-primary">Age</label>
+                                <input type="number" id="patient-age" name="age" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required />
+                            </div>
+                            <div>
+                                <label for="patient-gender" class="block text-sm font-medium text-dark-blue-primary">Gender</label>
+                                <select id="patient-gender" name="gender" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required>
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="patient-contact" class="block text-sm font-medium text-dark-blue-primary">Contact</label>
+                                <input type="text" id="patient-contact" name="contact" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required />
+                            </div>
+                            <div class="flex justify-end space-x-3 mt-6">
+                                <button type="button" class="close-modal-btn bg-light-blue hover:bg-dark-blue-primary text-off-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="bg-medium-blue hover:bg-dark-blue-primary text-off-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Add Patient
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            showModal(modalHtml);
+
+            document.querySelectorAll('.close-modal-btn').forEach(btn => btn.addEventListener('click', hideModal));
+            document.getElementById('add-patient-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const newPatientData = Object.fromEntries(formData.entries());
+                addPatient(newPatientData);
+                hideModal();
+            });
+        };
+
+        const renderDoctors = () => {
+            let searchTerm = ''; // Local search term for this view
+
+            const filteredDoctors = doctors.filter(doctor =>
+                doctor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                doctor.specialization.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                (doctor._id && doctor._id.toLowerCase().includes(searchTerm.toLowerCase())) // For MongoDB _id
+            );
+
+            pageContent.innerHTML = `
+                <div>
+                    <h1 class="text-4xl font-extrabold text-dark-blue-primary mb-8 pb-4 border-b-2 border-light-blue">Doctor Management</h1>
+
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="relative w-full max-w-md">
+                            <input
+                                type="text"
+                                id="doctor-search"
+                                placeholder="Search doctors by name or specialization..."
+                                class="w-full p-3 pl-10 border border-light-blue rounded-lg focus:ring-medium-blue focus:border-medium-blue transition-all duration-200"
+                                value="${searchTerm}"
+                            />
+                            ${getLucideIcon('search', 'absolute left-3 top-1/2 transform -translate-y-1/2 text-light-blue')}
+                        </div>
+                        <button id="add-doctor-btn" class="bg-medium-blue hover:bg-dark-blue-primary text-off-white font-bold py-3 px-6 rounded-lg flex items-center shadow-md transition-all duration-300 transform hover:scale-105">
+                            ${getLucideIcon('plus-circle', 'mr-2')} Add New Doctor
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-lg shadow-md">
+                        <table class="min-w-full bg-off-white">
+                            <thead class="bg-dark-blue-secondary text-off-white">
+                                <tr>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold rounded-tl-lg">Doctor ID</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Name</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Specialization</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold rounded-tr-lg">Contact</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filteredDoctors.length > 0 ?
+                                    filteredDoctors.map((doctor, index) => `
+                                        <tr class="border-b border-light-blue ${index % 2 === 0 ? 'bg-off-white' : 'bg-off-white'} hover:bg-light-blue hover:bg-opacity-20 transition-colors duration-200 animate-fade-in-up">
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${doctor._id ? doctor._id.substring(0, 8) + '...' : 'N/A'}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${doctor.name}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${doctor.specialization}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${doctor.contact}</td>
+                                        </tr>
+                                    `).join('')
+                                    : `<tr><td colSpan="4" class="py-6 text-center text-light-blue">No doctors found.</td></tr>`
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons(); // Re-render icons
+
+            // Attach event listeners after content is rendered
+            document.getElementById('add-doctor-btn').addEventListener('click', () => showAddDoctorModal());
+            const doctorSearchInput = document.getElementById('doctor-search');
+            doctorSearchInput.addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderDoctors(); // Re-render with filtered data
+            });
+        };
+
+        const showAddDoctorModal = () => {
+            const modalHtml = `
+                <div class="modal-backdrop fixed inset-0 bg-dark-blue-primary bg-opacity-75 flex items-center justify-center z-50 animate-fade-in">
+                    <div class="bg-off-white rounded-lg shadow-xl p-8 w-full max-w-lg transform scale-95 animate-scale-in">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4 border-light-blue">
+                            <h2 class="text-2xl font-bold text-dark-blue-primary">Add New Doctor</h2>
+                            <button class="close-modal-btn text-light-blue hover:text-dark-blue-primary transition-colors duration-200">
+                                ${getLucideIcon('x-circle', 'w-7 h-7')}
+                            </button>
+                        </div>
+                        <form id="add-doctor-form" class="space-y-4">
+                            <div>
+                                <label for="doctor-name" class="block text-sm font-medium text-dark-blue-primary">Name</label>
+                                <input type="text" id="doctor-name" name="name" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required />
+                            </div>
+                            <div>
+                                <label for="doctor-specialization" class="block text-sm font-medium text-dark-blue-primary">Specialization</label>
+                                <input type="text" id="doctor-specialization" name="specialization" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required />
+                            </div>
+                            <div>
+                                <label for="doctor-contact" class="block text-sm font-medium text-dark-blue-primary">Contact</label>
+                                <input type="text" id="doctor-contact" name="contact" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required />
+                            </div>
+                            <div class="flex justify-end space-x-3 mt-6">
+                                <button type="button" class="close-modal-btn bg-light-blue hover:bg-dark-blue-primary text-off-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="bg-medium-blue hover:bg-dark-blue-primary text-off-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Add Doctor
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            showModal(modalHtml);
+
+            document.querySelectorAll('.close-modal-btn').forEach(btn => btn.addEventListener('click', hideModal));
+            document.getElementById('add-doctor-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const newDoctorData = Object.fromEntries(formData.entries());
+                addDoctor(newDoctorData);
+                hideModal();
+            });
+        };
+
+        const renderAppointments = () => {
+            let searchTerm = ''; // Local search term for this view
+
+            const filteredAppointments = appointments.filter(appointment =>
+                getPatientName(appointment.patient).toLowerCase().includes(searchTerm.toLowerCase()) || // Use appointment.patient (which is the ID)
+                getDoctorName(appointment.doctor).toLowerCase().includes(searchTerm.toLowerCase()) || // Use appointment.doctor (which is the ID)
+                appointment.date.includes(searchTerm) ||
+                (appointment._id && appointment._id.toLowerCase().includes(searchTerm.toLowerCase())) // For MongoDB _id
+            );
+
+            pageContent.innerHTML = `
+                <div>
+                    <h1 class="text-4xl font-extrabold text-dark-blue-primary mb-8 pb-4 border-b-2 border-light-blue">Appointment Scheduling</h1>
+
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="relative w-full max-w-md">
+                            <input
+                                type="text"
+                                id="appointment-search"
+                                placeholder="Search appointments by patient, doctor, or date..."
+                                class="w-full p-3 pl-10 border border-light-blue rounded-lg focus:ring-medium-blue focus:border-medium-blue transition-all duration-200"
+                                value="${searchTerm}"
+                            />
+                            ${getLucideIcon('search', 'absolute left-3 top-1/2 transform -translate-y-1/2 text-light-blue')}
+                        </div>
+                        <button id="schedule-appointment-btn" class="bg-medium-blue hover:bg-dark-blue-primary text-off-white font-bold py-3 px-6 rounded-lg flex items-center shadow-md transition-all duration-300 transform hover:scale-105">
+                            ${getLucideIcon('calendar-days', 'mr-2')} Schedule Appointment
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-lg shadow-md">
+                        <table class="min-w-full bg-off-white">
+                            <thead class="bg-dark-blue-secondary text-off-white">
+                                <tr>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold rounded-tl-lg">Appointment ID</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Patient</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Doctor</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Date</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold">Time</th>
+                                    <th class="py-3 px-4 text-left text-sm font-semibold rounded-tr-lg">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filteredAppointments.length > 0 ?
+                                    filteredAppointments.map((appointment, index) => `
+                                        <tr class="border-b border-light-blue ${index % 2 === 0 ? 'bg-off-white' : 'bg-off-white'} hover:bg-light-blue hover:bg-opacity-20 transition-colors duration-200 animate-fade-in-up">
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${appointment._id ? appointment._id.substring(0, 8) + '...' : 'N/A'}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${getPatientName(appointment.patient)}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${getDoctorName(appointment.doctor)}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${appointment.date}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">${appointment.time}</td>
+                                            <td class="py-3 px-4 text-sm text-dark-blue-primary">
+                                                <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                                    ${appointment.status === 'Scheduled' ? 'bg-medium-blue bg-opacity-20 text-medium-blue' :
+                                                      appointment.status === 'Completed' ? 'bg-green-500 bg-opacity-20 text-green-700' :
+                                                      'bg-red-500 bg-opacity-20 text-red-700'}">
+                                                    ${appointment.status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    `).join('')
+                                    : `<tr><td colSpan="6" class="py-6 text-center text-light-blue">No appointments found.</td></tr>`
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons(); // Re-render icons
+
+            // Attach event listeners after content is rendered
+            document.getElementById('schedule-appointment-btn').addEventListener('click', () => showScheduleAppointmentModal());
+            const appointmentSearchInput = document.getElementById('appointment-search');
+            appointmentSearchInput.addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderAppointments(); // Re-render with filtered data
+            });
+        };
+
+        const showScheduleAppointmentModal = () => {
+            // Use actual MongoDB _id for options
+            const patientOptions = patients.map(p => `<option value="${p._id}">${p.name} (${p._id.substring(0, 8)}...)</option>`).join('');
+            const doctorOptions = doctors.map(d => `<option value="${d._id}">${d.name} (${d.specialization})</option>`).join('');
+
+            const modalHtml = `
+                <div class="modal-backdrop fixed inset-0 bg-dark-blue-primary bg-opacity-75 flex items-center justify-center z-50 animate-fade-in">
+                    <div class="bg-off-white rounded-lg shadow-xl p-8 w-full max-w-lg transform scale-95 animate-scale-in">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4 border-light-blue">
+                            <h2 class="text-2xl font-bold text-dark-blue-primary">Schedule New Appointment</h2>
+                            <button class="close-modal-btn text-light-blue hover:text-dark-blue-primary transition-colors duration-200">
+                                ${getLucideIcon('x-circle', 'w-7 h-7')}
+                            </button>
+                        </div>
+                        <form id="schedule-appointment-form" class="space-y-4">
+                            <div>
+                                <label for="appointment-patient-id" class="block text-sm font-medium text-dark-blue-primary">Patient</label>
+                                <select id="appointment-patient-id" name="patient" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required>
+                                    <option value="">Select Patient</option>
+                                    ${patientOptions}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="appointment-doctor-id" class="block text-sm font-medium text-dark-blue-primary">Doctor</label>
+                                <select id="appointment-doctor-id" name="doctor" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required>
+                                    <option value="">Select Doctor</option>
+                                    ${doctorOptions}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="appointment-date" class="block text-sm font-medium text-dark-blue-primary">Date</label>
+                                <input type="date" id="appointment-date" name="date" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required />
+                            </div>
+                            <div>
+                                <label for="appointment-time" class="block text-sm font-medium text-dark-blue-primary">Time</label>
+                                <input type="time" id="appointment-time" name="time" class="mt-1 block w-full border border-light-blue rounded-md shadow-sm p-2 focus:ring-medium-blue focus:border-medium-blue" required />
+                            </div>
+                            <div class="flex justify-end space-x-3 mt-6">
+                                <button type="button" class="close-modal-btn bg-light-blue hover:bg-dark-blue-primary text-off-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Cancel
+                                </button>
+                                <button type="submit" class="bg-medium-blue hover:bg-dark-blue-primary text-off-white font-bold py-2 px-4 rounded-lg transition-colors duration-200">
+                                    Schedule Appointment
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            showModal(modalHtml);
+
+            document.querySelectorAll('.close-modal-btn').forEach(btn => btn.addEventListener('click', hideModal));
+            document.getElementById('schedule-appointment-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const newAppointmentData = Object.fromEntries(formData.entries());
+                newAppointmentData.status = 'Scheduled'; // Default status
+                scheduleAppointment(newAppointmentData);
+                hideModal();
+            });
+        };
+
+        // --- Main Page Renderer ---
+        const renderPage = (page) => {
+            console.log(`Rendering page: ${page}`); // Added for debugging
+            currentPage = page;
+            // Update active navigation item styling
+            navItems.forEach(item => {
+                item.classList.remove('bg-medium-blue', 'text-off-white', 'shadow-md', 'transform', 'scale-105');
+                item.classList.add('text-light-blue', 'hover:bg-medium-blue', 'hover:text-off-white', 'hover:shadow-md');
+            });
+            document.getElementById(`nav-${page}`).classList.add('bg-medium-blue', 'text-off-white', 'shadow-md', 'transform', 'scale-105');
+            document.getElementById(`nav-${page}`).classList.remove('text-light-blue', 'hover:bg-medium-blue', 'hover:text-off-white', 'hover:shadow-md');
+
+            // Render content based on page
+            switch (page) {
+                case 'dashboard':
+                    renderDashboard();
+                    break;
+                case 'patients':
+                    renderPatients();
+                    break;
+                case 'doctors':
+                    renderDoctors();
+                    break;
+                case 'appointments':
+                    renderAppointments();
+                    break;
+                default:
+                    renderDashboard();
+            }
+        };
+
+        // --- Initial Data Load and Event Listeners ---
+        document.addEventListener('DOMContentLoaded', async () => { // Made async
+            console.log('DOMContentLoaded fired. Initializing...');
+            toggleLoading(true); // Show loading indicator
+
+            try {
+                console.log('Fetching initial data from backend...');
+                // Fetch all data types concurrently
+                const [patientsResponse, doctorsResponse, appointmentsResponse] = await Promise.all([
+                    fetch('http://localhost:5000/api/patients'),
+                    fetch('http://localhost:5000/api/doctors'),
+                    fetch('http://localhost:5000/api/appointments')
+                ]);
+
+                if (!patientsResponse.ok) throw new Error(`Patients fetch failed: ${patientsResponse.status}`);
+                if (!doctorsResponse.ok) throw new Error(`Doctors fetch failed: ${doctorsResponse.status}`);
+                if (!appointmentsResponse.ok) throw new Error(`Appointments fetch failed: ${appointmentsResponse.status}`);
+
+                patients = await patientsResponse.json();
+                doctors = await doctorsResponse.json();
+                appointments = await appointmentsResponse.json();
+
+                console.log('Initial data fetched from backend.');
+                showMessage('Initial data loaded successfully!', 'success');
+            } catch (error) {
+                console.error('Error fetching initial data:', error);
+                showMessage('Failed to load initial data. Please ensure backend is running on http://localhost:5000.', 'error');
+                // Fallback to dummy data if backend fails
+                patients = [
+                    { _id: '60c72b2f9b1d8e001c8e4d01', name: 'Alice Smith', age: 30, gender: 'Female', contact: '123-456-7890' },
+                    { _id: '60c72b2f9b1d8e001c8e4d02', name: 'Bob Johnson', age: 45, gender: 'Male', contact: '098-765-4321' },
+                    { _id: '60c72b2f9b1d8e001c8e4d03', name: 'Charlie Brown', age: 22, gender: 'Male', contact: '555-123-4567' },
+                ];
+                doctors = [
+                    { _id: '60c72b2f9b1d8e001c8e4d04', name: 'Dr. Emily White', specialization: 'Cardiology', contact: '111-222-3333' },
+                    { _id: '60c72b2f9b1d8e001c8e4d05', name: 'Dr. John Davis', specialization: 'Pediatrics', contact: '444-555-6666' },
+                ];
+                appointments = [
+                    { _id: '60c72b2f9b1d8e001c8e4d06', patient: '60c72b2f9b1d8e001c8e4d01', doctor: '60c72b2f9b1d8e001c8e4d04', date: '2025-08-10', time: '10:00 AM', status: 'Scheduled' },
+                    { _id: '60c72b2f9b1d8e001c8e4d07', patient: '60c72b2f9b1d8e001c8e4d02', doctor: '60c72b2f9b1d8e001c8e4d05', date: '2025-08-12', time: '02:30 PM', status: 'Scheduled' },
+                ];
+                console.log('Falling back to dummy data.');
+            } finally {
+                toggleLoading(false); // Hide loading indicator
+                renderPage('dashboard'); // Render initial dashboard
+                console.log('Dashboard rendered.');
+            }
+
+            // Attach navigation event listeners
+            navItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const pageId = e.currentTarget.id.replace('nav-', '');
+                    renderPage(pageId);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
